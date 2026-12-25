@@ -1,0 +1,1547 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Giáng Sinh An Lành — Gửi Bích Nhi 🎄✨</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-night: #09111f;
+      --gold-glow: #ffd166;
+      --hearth-glow: #ff8c42;
+      --glass-bg: rgba(16, 24, 42, 0.62);
+      --glass-border: rgba(255, 224, 163, 0.24);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-night);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      color: #fff7e8;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .font-serif-display {
+      font-family: 'Playfair Display', Georgia, serif;
+    }
+
+    #sceneCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 1;
+    }
+
+    /* Subtle warm vignette overlay for depth */
+    .vignette-overlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 2;
+      background:
+        radial-gradient(circle at 22% 56%, rgba(255, 209, 102, 0.08), transparent 36%),
+        radial-gradient(circle at 82% 68%, rgba(255, 138, 66, 0.14), transparent 38%),
+        radial-gradient(circle at 50% 50%, transparent 55%, rgba(4, 8, 16, 0.62) 100%);
+    }
+
+    /* Glassmorphic festive card */
+    .glass-card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(16px) saturate(135%);
+      -webkit-backdrop-filter: blur(16px) saturate(135%);
+      border: 1px solid var(--glass-border);
+      box-shadow:
+        0 20px 50px rgba(0, 0, 0, 0.45),
+        inset 0 1px 0 rgba(255, 248, 225, 0.18);
+    }
+
+    .festive-btn {
+      transition: transform 0.18s ease, background-color 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    .festive-btn:hover {
+      transform: translateY(-1px);
+    }
+    .festive-btn:active {
+      transform: translateY(1px) scale(0.98);
+    }
+
+    .wish-fade {
+      animation: wishFadeIn 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes wishFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px) scale(0.99);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    /* Custom scrollbar inside modal / list */
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.04);
+      border-radius: 999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: rgba(255, 214, 138, 0.35);
+      border-radius: 999px;
+    }
+
+    /* Toast notification */
+    .toast-enter {
+      animation: toastPop 0.28s ease-out forwards;
+    }
+    @keyframes toastPop {
+      from { opacity: 0; transform: translate(-50%, 10px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+  </style>
+</head>
+<body>
+  <!-- Full-viewport winter scene canvas -->
+  <canvas id="sceneCanvas" aria-label="Cảnh Giáng Sinh tương tác tặng Bích Nhi 12A1"></canvas>
+  <div class="vignette-overlay"></div>
+
+  <!-- Top minimal bar: Toggle card, Chime audio, Snow/Gift burst -->
+  <header class="fixed top-3 left-3 right-3 sm:top-5 sm:left-6 sm:right-6 z-20 flex items-center justify-between gap-2 pointer-events-none">
+    <div class="pointer-events-auto flex items-center gap-2 rounded-2xl px-3.5 py-2 glass-card text-xs sm:text-sm">
+      <span class="inline-block w-2 h-2 rounded-full bg-amber-300 shadow-[0_0_10px_#fcd34d]"></span>
+      <span class="font-medium text-amber-100/95 tracking-wide">12A1 • THPT Hùng Vương – D'Ran</span>
+    </div>
+
+    <div class="pointer-events-auto flex items-center gap-2">
+      <button
+        id="chimeToggleBtn"
+        type="button"
+        aria-pressed="false"
+        class="festive-btn flex items-center gap-1.5 rounded-2xl px-3 py-2 text-xs sm:text-sm font-medium glass-card text-amber-100 hover:border-amber-300/60"
+        title="Bật/tắt tiếng chuông Giáng Sinh nhẹ nhàng"
+      >
+        <span id="chimeIcon">🔕</span>
+        <span id="chimeLabel" class="hidden sm:inline">Nhạc chuông: Tắt</span>
+      </button>
+
+      <button
+        id="togglePanelBtn"
+        type="button"
+        aria-expanded="true"
+        class="festive-btn flex items-center gap-1.5 rounded-2xl px-3.5 py-2 text-xs sm:text-sm font-semibold bg-amber-400/20 hover:bg-amber-400/30 border border-amber-300/50 text-amber-100 shadow-lg"
+      >
+        <span>💌</span>
+        <span id="togglePanelText">Ẩn thiệp</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Floating / Collapsible Greeting Card (positioned so it frames nicely without hiding the center scene on desktop) -->
+  <aside
+    id="wishesPanel"
+    class="fixed z-20 transition-all duration-300 ease-out
+      bottom-3 left-3 right-3 max-h-[54vh]
+      md:bottom-auto md:top-20 md:right-6 md:left-auto md:w-[390px] lg:w-[420px] md:max-h-[calc(100vh-6.5rem)]"
+  >
+    <div class="glass-card rounded-3xl p-4 sm:p-5 flex flex-col gap-3.5 overflow-hidden">
+      <!-- Card Header -->
+      <div class="flex items-start justify-between gap-2 border-b border-amber-200/15 pb-3">
+        <div>
+          <p class="text-[11px] uppercase tracking-[0.18em] text-amber-300/90 font-semibold">
+            Thiệp Giáng Sinh Lớp 12A1
+          </p>
+          <h1 class="font-serif-display text-lg sm:text-xl font-bold text-amber-50 leading-snug mt-0.5">
+            Giáng Sinh An Lành — Gửi Bích Nhi 🎄✨
+          </h1>
+        </div>
+        <span class="shrink-0 rounded-full bg-rose-500/20 border border-rose-300/35 px-2.5 py-1 text-[11px] font-medium text-rose-100">
+          <span id="wishCounter">1 / 12</span>
+        </span>
+      </div>
+
+      <!-- Active Wish Display -->
+      <div class="relative rounded-2xl bg-slate-950/45 border border-amber-200/15 p-3.5 sm:p-4 min-h-[118px] flex flex-col justify-between">
+        <div id="wishContent" class="wish-fade">
+          <div class="flex items-center gap-2 mb-1.5">
+            <span id="wishTag" class="inline-flex items-center rounded-full bg-amber-400/15 border border-amber-300/30 px-2.5 py-0.5 text-[11px] font-medium text-amber-200">
+              Bình yên &amp; Tích cực
+            </span>
+            <span id="wishTitle" class="text-xs font-semibold text-amber-100/90">
+              Mùa đông dịu dàng
+            </span>
+          </div>
+          <p id="wishText" class="text-sm sm:text-[15px] leading-relaxed text-amber-50/95">
+            Chúc Bích Nhi mùa Giáng Sinh thật ấm áp, mọi muộn phiền đều tan biến như tuyết đầu mùa, chỉ còn lại nụ cười nhẹ nhàng và niềm vui trọn vẹn.
+          </p>
+        </div>
+
+        <div class="flex items-center justify-between mt-3 pt-2 border-t border-white/10 text-[11px] text-amber-200/75">
+          <span>Chạm vào bầu trời hoặc nhấn rắc quà để gọi ông già Noel 🎅</span>
+          <button
+            id="copyWishBtn"
+            type="button"
+            class="hover:text-amber-200 underline underline-offset-2 cursor-pointer"
+          >
+            Sao chép
+          </button>
+        </div>
+      </div>
+
+      <!-- Primary Interactive Controls -->
+      <div class="grid grid-cols-2 gap-2">
+        <button
+          id="nextWishBtn"
+          type="button"
+          class="festive-btn rounded-xl px-3 py-2.5 text-xs sm:text-sm font-semibold bg-gradient-to-r from-amber-400/90 to-orange-400/90 text-slate-950 shadow-md hover:brightness-105"
+        >
+          Lời chúc tiếp theo →
+        </button>
+        <button
+          id="randomWishBtn"
+          type="button"
+          class="festive-btn rounded-xl px-3 py-2.5 text-xs sm:text-sm font-semibold bg-white/10 hover:bg-white/15 border border-amber-200/25 text-amber-100"
+        >
+          🎲 Trộn ngẫu nhiên
+        </button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2">
+        <button
+          id="allWishesBtn"
+          type="button"
+          class="festive-btn rounded-xl px-3 py-2 text-xs font-medium bg-rose-500/20 hover:bg-rose-500/30 border border-rose-300/30 text-rose-100"
+        >
+          📜 Xem tất cả lời chúc
+        </button>
+        <button
+          id="burstSnowGiftBtn"
+          type="button"
+          class="festive-btn rounded-xl px-3 py-2 text-xs font-medium bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-300/30 text-emerald-100"
+        >
+          ❄️ Rắc thêm tuyết &amp; quà
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Modal: All Grade 12 Wishes -->
+  <div
+    id="allWishesModal"
+    class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modalTitle"
+  >
+    <div class="glass-card w-full max-w-2xl max-h-[82vh] rounded-3xl p-5 sm:p-6 flex flex-col gap-4">
+      <div class="flex items-center justify-between border-b border-amber-200/15 pb-3">
+        <div>
+          <p class="text-xs uppercase tracking-widest text-amber-300/85 font-semibold">Kho lời chúc 12A1</p>
+          <h2 id="modalTitle" class="font-serif-display text-xl sm:text-2xl font-bold text-amber-50">
+            Tất cả lời chúc Giáng Sinh gửi Bích Nhi 🎁
+          </h2>
+        </div>
+        <button
+          id="closeModalBtn"
+          type="button"
+          class="festive-btn rounded-full w-9 h-9 flex items-center justify-center bg-white/10 hover:bg-white/20 text-amber-100 text-lg"
+          aria-label="Đóng danh sách lời chúc"
+        >
+          ✕
+        </button>
+      </div>
+
+      <div id="allWishesList" class="custom-scroll overflow-y-auto pr-1 space-y-2.5 flex-1">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast feedback -->
+  <div
+    id="toast"
+    class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 hidden toast-enter rounded-full px-4 py-2 text-xs sm:text-sm font-medium bg-amber-300 text-slate-950 shadow-xl"
+  >
+    Đã sao chép lời chúc!
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * 1. GRADE 12 CHRISTMAS WISHES COLLECTION (12 heartfelt wishes for Bích Nhi)
+     * =========================================================================
+     */
+    const WISHES = [
+      {
+        tag: "Bình yên & Tích cực",
+        title: "Mùa đông dịu dàng",
+        text: "Chúc Bích Nhi mùa Giáng Sinh thật ấm áp, mọi muộn phiền đều tan biến như tuyết đầu mùa, chỉ còn lại nụ cười nhẹ nhàng và niềm vui trọn vẹn."
+      },
+      {
+        tag: "Vượt vũ môn 12A1",
+        title: "Vững vàng năm cuối",
+        text: "Năm 12 có thể hơi nhiều áp lực, nhưng mong Nhi luôn giữ nhịp thở thật êm. Mỗi trang vở, mỗi đề ôn đều là bước đệm đưa bạn đến đúng nơi bạn mơ."
+      },
+      {
+        tag: "Không còn buồn",
+        title: "Trái tim luôn nắng",
+        text: "Giáng Sinh này chúc Bích Nhi 'miễn nhiễm' với mọi nỗi buồn. Nếu có ngày nào hơi mệt, cứ nhớ rằng cả 12A1 và những điều tốt đẹp luôn đứng về phía bạn."
+      },
+      {
+        tag: "May mắn rực rỡ",
+        title: "Ngôi sao dẫn lối",
+        text: "Chúc bạn gặp thật nhiều may mắn: quay đâu cũng trúng câu tủ, làm bài đâu cũng sáng suốt, bước ra đường là gặp chuyện lành."
+      },
+      {
+        tag: "Tốt nghiệp & Nguyện vọng",
+        title: "Đỗ đạt như ý",
+        text: "Chúc cô gái cao gầy, dịu dàng của 12A1 vượt qua kỳ thi tốt nghiệp thật nhẹ nhàng, chạm tay vào nguyện vọng mơ ước với điểm số rực rỡ nhất."
+      },
+      {
+        tag: "Sức khỏe & Rạng rỡ",
+        title: "Ấm áp từng ngày",
+        text: "Chúc Nhi ngủ đủ giấc, ăn ngon miệng, giữ mãi thần thái thanh tao và xinh đẹp tự nhiên như ánh đèn vàng bên lò sưởi đêm Noel."
+      },
+      {
+        tag: "Tình bạn 12A1",
+        title: "Kỷ niệm không phai",
+        text: "Cảm ơn Bích Nhi vì đã làm những tháng ngày cuối cấp ở Hùng Vương – D'Ran thêm phần đáng yêu. Chúc tình bạn chúng mình mãi sáng như dây đèn thông."
+      },
+      {
+        tag: "Ước mơ bay cao",
+        title: "Hộp quà tương lai",
+        text: "Ông già Noel vừa thả xuống một hộp quà lớn mang tên 'Tự tin & Thành công'. Mong Nhi mở ra và thấy mọi dự định đều đang chờ bạn tỏa sáng."
+      },
+      {
+        tag: "Nhẹ nhàng & Tự tại",
+        title: "Bước chân an nhiên",
+        text: "Chúc bạn luôn giữ được sự điềm tĩnh, dịu dàng vốn có, không cần gồng mình chạy theo ai, cứ thong thả mà rực rỡ theo cách của riêng mình."
+      },
+      {
+        tag: "Niềm vui bất ngờ",
+        title: "Phép màu nhỏ xinh",
+        text: "Chúc mùa đông này có thật nhiều điều bất ngờ dễ thương: một ly cacao nóng, một tin nhắn hỏi thăm, và những điểm 10 xuất hiện đúng lúc."
+      },
+      {
+        tag: "Đoàn kết & Ấm no",
+        title: "Gia đình bình an",
+        text: "Chúc gia đình Bích Nhi luôn mạnh khỏe, sum vầy, ngập tràn tiếng cười dưới mái nhà ấm áp giữa những ngày se lạnh của cao nguyên."
+      },
+      {
+        tag: "Khép lại năm 12",
+        title: "Rực rỡ thanh xuân",
+        text: "Chúc Bích Nhi có một mùa Giáng Sinh không tì vết, khép lại năm lớp 12 bằng thật nhiều tự hào và mở ra hành trình mới đầy hoa thơm nắng ấm."
+      }
+    ];
+
+    let currentWishIndex = 0;
+
+    // DOM references
+    const wishCounterEl = document.getElementById("wishCounter");
+    const wishTagEl = document.getElementById("wishTag");
+    const wishTitleEl = document.getElementById("wishTitle");
+    const wishTextEl = document.getElementById("wishText");
+    const wishContentEl = document.getElementById("wishContent");
+    const allWishesModal = document.getElementById("allWishesModal");
+    const allWishesList = document.getElementById("allWishesList");
+    const wishesPanel = document.getElementById("wishesPanel");
+    const togglePanelBtn = document.getElementById("togglePanelBtn");
+    const togglePanelText = document.getElementById("togglePanelText");
+    const toastEl = document.getElementById("toast");
+
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.remove("hidden");
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => {
+        toastEl.classList.add("hidden");
+      }, 2200);
+    }
+
+    function renderWish(index) {
+      currentWishIndex = ((index % WISHES.length) + WISHES.length) % WISHES.length;
+      const w = WISHES[currentWishIndex];
+      wishCounterEl.textContent = `${currentWishIndex + 1} / ${WISHES.length}`;
+      wishTagEl.textContent = w.tag;
+      wishTitleEl.textContent = w.title;
+      wishTextEl.textContent = w.text;
+
+      // Restart CSS fade animation
+      wishContentEl.classList.remove("wish-fade");
+      void wishContentEl.offsetWidth;
+      wishContentEl.classList.add("wish-fade");
+    }
+
+    function buildAllWishesModal() {
+      allWishesList.innerHTML = "";
+      WISHES.forEach((w, idx) => {
+        const card = document.createElement("button");
+        card.type = "button";
+        const isActive = idx === currentWishIndex;
+        card.className = `w-full text-left rounded-2xl p-3.5 border transition ${
+          isActive
+            ? "bg-amber-400/20 border-amber-300/60"
+            : "bg-slate-950/45 border-amber-200/15 hover:bg-white/10"
+        }`;
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <span class="text-xs font-semibold text-amber-300">#${idx + 1} • ${w.title}</span>
+            <span class="text-[11px] rounded-full px-2 py-0.5 bg-white/10 text-amber-100/85">${w.tag}</span>
+          </div>
+          <p class="text-sm text-amber-50/95 leading-relaxed">${w.text}</p>
+        `;
+        card.addEventListener("click", () => {
+          renderWish(idx);
+          closeModal();
+        });
+        allWishesList.appendChild(card);
+      });
+    }
+
+    function openModal() {
+      buildAllWishesModal();
+      allWishesModal.classList.remove("hidden");
+      allWishesModal.classList.add("flex");
+    }
+
+    function closeModal() {
+      allWishesModal.classList.add("hidden");
+      allWishesModal.classList.remove("flex");
+    }
+
+    document.getElementById("nextWishBtn").addEventListener("click", () => {
+      renderWish(currentWishIndex + 1);
+      playChimeNote(0);
+    });
+
+    document.getElementById("randomWishBtn").addEventListener("click", () => {
+      if (WISHES.length <= 1) return;
+      let next = currentWishIndex;
+      while (next === currentWishIndex) {
+        next = Math.floor(Math.random() * WISHES.length);
+      }
+      renderWish(next);
+      playChimeNote(2);
+    });
+
+    document.getElementById("allWishesBtn").addEventListener("click", openModal);
+    document.getElementById("closeModalBtn").addEventListener("click", closeModal);
+    allWishesModal.addEventListener("click", (e) => {
+      if (e.target === allWishesModal) closeModal();
+    });
+
+    document.getElementById("copyWishBtn").addEventListener("click", () => {
+      const w = WISHES[currentWishIndex];
+      const textToCopy = `🎄 ${w.title} (Gửi Bích Nhi 12A1): ${w.text}`;
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = textToCopy;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        showToast("Đã sao chép lời chúc cho Bích Nhi!");
+      } catch (err) {
+        showToast("Không thể sao chép tự động");
+      }
+    });
+
+    let panelVisible = true;
+    togglePanelBtn.addEventListener("click", () => {
+      panelVisible = !panelVisible;
+      wishesPanel.style.opacity = panelVisible ? "1" : "0";
+      wishesPanel.style.pointerEvents = panelVisible ? "auto" : "none";
+      wishesPanel.style.transform = panelVisible ? "translateY(0)" : "translateY(14px)";
+      togglePanelText.textContent = panelVisible ? "Ẩn thiệp" : "Mở thiệp";
+      togglePanelBtn.setAttribute("aria-expanded", String(panelVisible));
+    });
+
+    /**
+     * =========================================================================
+     * 2. WEB AUDIO API CHRISTMAS CHIME SYNTHESIZER (Muted/off until clicked)
+     * =========================================================================
+     */
+    let audioCtx = null;
+    let chimeEnabled = false;
+    let chimeInterval = null;
+    const chimeScale = [523.25, 659.25, 783.99, 987.77, 1046.5, 880.0]; // C5, E5, G5, B5, C6, A5
+    const melodyPattern = [0, 2, 4, 3, 2, 5, 4, 2];
+    let melodyStep = 0;
+
+    function playChimeNote(scaleIdx = 0) {
+      if (!chimeEnabled) return;
+      try {
+        if (!audioCtx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          audioCtx = new AudioContextClass();
+        }
+        if (audioCtx.state === "suspended") {
+          audioCtx.resume();
+        }
+        const now = audioCtx.currentTime;
+        const freq = chimeScale[scaleIdx % chimeScale.length];
+
+        const osc = audioCtx.createOscillator();
+        const overtone = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, now);
+
+        overtone.type = "triangle";
+        overtone.frequency.setValueAtTime(freq * 2, now);
+
+        const overtoneGain = audioCtx.createGain();
+        overtoneGain.gain.setValueAtTime(0.02, now);
+        overtoneGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.6);
+
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(0.06, now + 0.025);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.5);
+
+        osc.connect(gain);
+        overtone.connect(overtoneGain);
+        overtoneGain.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        osc.start(now);
+        overtone.start(now);
+        osc.stop(now + 1.6);
+        overtone.stop(now + 1.6);
+      } catch (e) {
+        // Ignore audio restrictions silently
+      }
+    }
+
+    const chimeToggleBtn = document.getElementById("chimeToggleBtn");
+    const chimeIcon = document.getElementById("chimeIcon");
+    const chimeLabel = document.getElementById("chimeLabel");
+
+    chimeToggleBtn.addEventListener("click", () => {
+      chimeEnabled = !chimeEnabled;
+      chimeToggleBtn.setAttribute("aria-pressed", String(chimeEnabled));
+      if (chimeEnabled) {
+        chimeIcon.textContent = "🔔";
+        chimeLabel.textContent = "Nhạc chuông: Bật";
+        playChimeNote(0);
+        chimeInterval = setInterval(() => {
+          playChimeNote(melodyPattern[melodyStep % melodyPattern.length]);
+          melodyStep++;
+        }, 1450);
+        showToast("Đã bật tiếng chuông Giáng Sinh");
+      } else {
+        chimeIcon.textContent = "🔕";
+        chimeLabel.textContent = "Nhạc chuông: Tắt";
+        clearInterval(chimeInterval);
+        chimeInterval = null;
+      }
+    });
+
+    /**
+     * =========================================================================
+     * 3. FULL-VIEWPORT INTERACTIVE WINTER SCENE (HTML5 CANVAS)
+     * =========================================================================
+     */
+    const canvas = document.getElementById("sceneCanvas");
+    const ctx = canvas.getContext("2d");
+
+    let width = 0;
+    let height = 0;
+    let dpr = 1;
+
+    // Smooth parallax state
+    const pointer = { targetX: 0, targetY: 0, x: 0, y: 0 };
+
+    // Stars & Snow particles
+    const stars = [];
+    const snowParticles = [];
+    const sparkles = [];
+    const floatingGifts = [];
+    const treeLights = [];
+    const treeOrnaments = [];
+    const embers = [];
+
+    // Santa sleigh state
+    const santa = {
+      x: -220,
+      y: 120,
+      speed: 1.45,
+      dropCooldown: 120,
+      forceNextDrop: false
+    };
+
+    // Character gift-catch glow
+    let bichNhiGlow = 0;
+
+    function resizeCanvas() {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      width = window.innerWidth;
+      height = window.innerHeight;
+      canvas.width = Math.floor(width * dpr);
+      canvas.height = Math.floor(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      rebuildTreeDecorations();
+    }
+
+    function initParticles() {
+      stars.length = 0;
+      for (let i = 0; i < 95; i++) {
+        stars.push({
+          x: Math.random(),
+          y: Math.random() * 0.52,
+          r: 0.6 + Math.random() * 1.8,
+          phase: Math.random() * Math.PI * 2,
+          speed: 0.015 + Math.random() * 0.03
+        });
+      }
+
+      snowParticles.length = 0;
+      for (let i = 0; i < 150; i++) {
+        snowParticles.push(createSnowflake(Math.random() * window.innerHeight));
+      }
+
+      embers.length = 0;
+      for (let i = 0; i < 24; i++) {
+        embers.push({
+          t: Math.random(),
+          offsetX: (Math.random() - 0.5) * 0.7,
+          size: 1.4 + Math.random() * 2.4,
+          speed: 0.008 + Math.random() * 0.012,
+          drift: (Math.random() - 0.5) * 0.012
+        });
+      }
+    }
+
+    function createSnowflake(startY = -12, burst = false) {
+      return {
+        x: Math.random() * (width || window.innerWidth),
+        y: startY,
+        r: burst ? 2.2 + Math.random() * 3.8 : 1.1 + Math.random() * 3.2,
+        vy: burst ? 1.8 + Math.random() * 2.6 : 0.7 + Math.random() * 1.8,
+        vx: (Math.random() - 0.5) * 0.9,
+        swayPhase: Math.random() * Math.PI * 2,
+        swaySpeed: 0.012 + Math.random() * 0.025,
+        opacity: 0.45 + Math.random() * 0.55
+      };
+    }
+
+    function rebuildTreeDecorations() {
+      treeLights.length = 0;
+      treeOrnaments.length = 0;
+      const palette = ["#ffd166", "#ff6b6b", "#72efdd", "#fff3b0", "#ff9ebb", "#7cc6fe"];
+      const layers = 6;
+      for (let l = 0; l < layers; l++) {
+        const t = l / (layers - 1);
+        const count = 7 + l * 3;
+        for (let i = 0; i < count; i++) {
+          const frac = (i + 0.5) / count;
+          const spread = (frac - 0.5) * 2; // -1 to 1
+          treeLights.push({
+            layer: l,
+            spread,
+            yFrac: 0.14 + t * 0.76 + (Math.random() - 0.5) * 0.06,
+            color: palette[(l * 3 + i) % palette.length],
+            phase: Math.random() * Math.PI * 2,
+            speed: 0.04 + Math.random() * 0.05
+          });
+        }
+        const ornCount = 2 + Math.floor(l * 0.8);
+        for (let o = 0; o < ornCount; o++) {
+          treeOrnaments.push({
+            layer: l,
+            spread: ((o + 0.5) / ornCount - 0.5) * 1.55,
+            yFrac: 0.35 + Math.random() * 0.45,
+            color: o % 2 === 0 ? "#e63946" : "#f4a261",
+            radius: 5 + Math.random() * 3.5
+          });
+        }
+      }
+    }
+
+    function spawnGiftParcel(fromSanta = true, customX = null, customY = null) {
+      const colors = ["#e63946", "#2a9d8f", "#e9c46a", "#9b5de5", "#f15bb5"];
+      const ribbons = ["#fff3b0", "#ffffff", "#ffd166"];
+      const startX = customX !== null ? customX : santa.x - 10;
+      const startY = customY !== null ? customY : santa.y + 24;
+
+      floatingGifts.push({
+        x: startX,
+        y: startY,
+        vx: fromSanta ? (Math.random() - 0.2) * 0.9 : (Math.random() - 0.5) * 1.6,
+        vy: fromSanta ? 1.15 + Math.random() * 0.5 : -1.5 - Math.random() * 1.5,
+        size: 16 + Math.random() * 8,
+        rotation: (Math.random() - 0.5) * 0.4,
+        vRot: (Math.random() - 0.5) * 0.03,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        ribbon: ribbons[Math.floor(Math.random() * ribbons.length)],
+        fromSanta,
+        age: 0,
+        delivered: false
+      });
+    }
+
+    function spawnSparkleBurst(x, y, count = 16) {
+      const colors = ["#ffd166", "#fff8d6", "#ff9ebb", "#72efdd", "#ff8c42"];
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+        const speed = 1.2 + Math.random() * 3.6;
+        sparkles.push({
+          x,
+          y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 0.6,
+          life: 1,
+          decay: 0.018 + Math.random() * 0.02,
+          size: 2 + Math.random() * 3.5,
+          color: colors[Math.floor(Math.random() * colors.length)]
+        });
+      }
+    }
+
+    // Burst snow & gifts button
+    document.getElementById("burstSnowGiftBtn").addEventListener("click", () => {
+      for (let i = 0; i < 48; i++) {
+        snowParticles.push(createSnowflake(-10 - Math.random() * 180, true));
+      }
+      if (snowParticles.length > 320) {
+        snowParticles.splice(0, snowParticles.length - 320);
+      }
+      santa.forceNextDrop = true;
+      const targetX = getCharacterAnchor().x;
+      const targetY = getCharacterAnchor().y - 170;
+      spawnGiftParcel(false, targetX + (Math.random() - 0.5) * 90, targetY);
+      spawnSparkleBurst(targetX, targetY, 22);
+      playChimeNote(4);
+      showToast("Đã rắc thêm tuyết trắng và quà Noel!");
+    });
+
+    // Pointer parallax & interactive sky/scene click
+    window.addEventListener("mousemove", (e) => {
+      pointer.targetX = (e.clientX / width - 0.5) * 2;
+      pointer.targetY = (e.clientY / height - 0.5) * 2;
+    });
+
+    window.addEventListener("touchmove", (e) => {
+      if (e.touches && e.touches[0]) {
+        pointer.targetX = (e.touches[0].clientX / width - 0.5) * 2;
+        pointer.targetY = (e.touches[0].clientY / height - 0.5) * 2;
+      }
+    }, { passive: true });
+
+    canvas.addEventListener("click", (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      spawnSparkleBurst(x, y, 14);
+      if (y < height * 0.42) {
+        spawnGiftParcel(false, x, y);
+        playChimeNote(3);
+      }
+    });
+
+    // Layout anchors responsive to viewport
+    function getLayoutAnchors() {
+      const isMobile = width < 768;
+      const floorY = isMobile ? height * 0.62 : height * 0.84;
+
+      const treeX = isMobile ? width * 0.22 : width * 0.21;
+      const treeHeight = isMobile ? Math.min(height * 0.34, 260) : Math.min(height * 0.62, 470);
+
+      const charX = isMobile ? width * 0.53 : width * 0.47;
+      const charScale = isMobile ? Math.min(height / 1150, 0.72) : Math.min(height / 760, 1.08);
+
+      const hearthX = isMobile ? width * 0.84 : width * 0.82;
+      const hearthW = isMobile ? Math.min(width * 0.28, 130) : Math.min(width * 0.22, 235);
+      const hearthH = isMobile ? Math.min(height * 0.2, 135) : Math.min(height * 0.34, 245);
+
+      return { isMobile, floorY, treeX, treeHeight, charX, charScale, hearthX, hearthW, hearthH };
+    }
+
+    function getCharacterAnchor() {
+      const a = getLayoutAnchors();
+      return { x: a.charX, y: a.floorY };
+    }
+
+    /**
+     * Drawing routines
+     */
+    function drawRoomAndSky(time, px, py) {
+      const { floorY } = getLayoutAnchors();
+
+      // Night winter gradient
+      const skyGrad = ctx.createLinearGradient(0, 0, 0, floorY);
+      skyGrad.addColorStop(0, "#060c18");
+      skyGrad.addColorStop(0.55, "#10213a");
+      skyGrad.addColorStop(1, "#1d2d44");
+      ctx.fillStyle = skyGrad;
+      ctx.fillRect(0, 0, width, height);
+
+      // Stars
+      ctx.save();
+      for (const s of stars) {
+        const sx = s.x * width + px * 8;
+        const sy = s.y * height + py * 6;
+        const alpha = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(time * s.speed + s.phase));
+        ctx.fillStyle = `rgba(255, 246, 214, ${alpha.toFixed(3)})`;
+        ctx.beginPath();
+        ctx.arc(sx, sy, s.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+
+      // Crescent moon
+      const moonX = width * 0.14 + px * 10;
+      const moonY = height * 0.14 + py * 8;
+      const moonGlow = ctx.createRadialGradient(moonX, moonY, 6, moonX, moonY, 85);
+      moonGlow.addColorStop(0, "rgba(255, 240, 190, 0.35)");
+      moonGlow.addColorStop(1, "rgba(255, 240, 190, 0)");
+      ctx.fillStyle = moonGlow;
+      ctx.beginPath();
+      ctx.arc(moonX, moonY, 85, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "#fff3c4";
+      ctx.beginPath();
+      ctx.arc(moonX, moonY, 24, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#0b1628";
+      ctx.beginPath();
+      ctx.arc(moonX + 9, moonY - 5, 21, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Distant D'Ran mountain silhouettes outside the cozy room
+      ctx.fillStyle = "#0e1d30";
+      ctx.beginPath();
+      ctx.moveTo(0, floorY);
+      ctx.lineTo(0, floorY - height * 0.22);
+      ctx.lineTo(width * 0.22, floorY - height * 0.36);
+      ctx.lineTo(width * 0.45, floorY - height * 0.21);
+      ctx.lineTo(width * 0.72, floorY - height * 0.34);
+      ctx.lineTo(width, floorY - height * 0.19);
+      ctx.lineTo(width, floorY);
+      ctx.closePath();
+      ctx.fill();
+
+      // Cozy room floor (wooden planks + snow-dusted threshold)
+      const floorGrad = ctx.createLinearGradient(0, floorY, 0, height);
+      floorGrad.addColorStop(0, "#241918");
+      floorGrad.addColorStop(0.35, "#191112");
+      floorGrad.addColorStop(1, "#0d090a");
+      ctx.fillStyle = floorGrad;
+      ctx.fillRect(0, floorY, width, height - floorY);
+
+      // Subtle wood plank lines
+      ctx.strokeStyle = "rgba(255, 214, 165, 0.06)";
+      ctx.lineWidth = 1;
+      for (let i = 1; i <= 5; i++) {
+        const y = floorY + (height - floorY) * (i / 6);
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(width, y);
+        ctx.stroke();
+      }
+
+      // Warm rug under Bích Nhi & tree
+      const rugX = width * 0.42 + px * 14;
+      const rugY = floorY + (height - floorY) * 0.34;
+      const rugGrad = ctx.createRadialGradient(rugX, rugY, 20, rugX, rugY, width * 0.36);
+      rugGrad.addColorStop(0, "rgba(153, 27, 42, 0.42)");
+      rugGrad.addColorStop(0.7, "rgba(92, 18, 28, 0.25)");
+      rugGrad.addColorStop(1, "rgba(92, 18, 28, 0)");
+      ctx.fillStyle = rugGrad;
+      ctx.beginPath();
+      ctx.ellipse(rugX, rugY, width * 0.36, (height - floorY) * 0.48, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    function drawChristmasTree(time, px, py) {
+      const { treeX, treeHeight, floorY } = getLayoutAnchors();
+      const x = treeX + px * 16;
+      const baseY = floorY + 6;
+      const treeW = treeHeight * 0.56;
+
+      // Golden floor glow under tree
+      const glow = ctx.createRadialGradient(x, baseY - treeHeight * 0.42, 12, x, baseY - treeHeight * 0.35, treeHeight * 0.65);
+      glow.addColorStop(0, "rgba(255, 216, 122, 0.26)");
+      glow.addColorStop(0.55, "rgba(255, 170, 75, 0.08)");
+      glow.addColorStop(1, "rgba(255, 170, 75, 0)");
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(x, baseY - treeHeight * 0.38, treeHeight * 0.65, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Trunk
+      ctx.fillStyle = "#3b2316";
+      ctx.fillRect(x - treeW * 0.11, baseY - treeHeight * 0.11, treeW * 0.22, treeHeight * 0.13);
+
+      // Layered pine boughs
+      const layers = 6;
+      for (let l = 0; l < layers; l++) {
+        const t = l / (layers - 1);
+        const layerTop = baseY - treeHeight * (0.9 - t * 0.62);
+        const layerBottom = layerTop + treeHeight * (0.22 + t * 0.08);
+        const halfW = treeW * (0.18 + t * 0.42);
+
+        const pineGrad = ctx.createLinearGradient(x - halfW, layerTop, x + halfW, layerBottom);
+        pineGrad.addColorStop(0, "#14533c");
+        pineGrad.addColorStop(0.5, "#0d3b2b");
+        pineGrad.addColorStop(1, "#07241a");
+
+        ctx.fillStyle = pineGrad;
+        ctx.beginPath();
+        ctx.moveTo(x, layerTop);
+        // Scalloped pine branches
+        const teeth = 5;
+        for (let i = 1; i <= teeth; i++) {
+          const frac = i / teeth;
+          const bx = x + halfW * frac;
+          const by = layerTop + (layerBottom - layerTop) * frac;
+          ctx.lineTo(bx, by);
+          if (i < teeth) {
+            ctx.lineTo(bx - halfW * 0.08, by + 4);
+          }
+        }
+        ctx.lineTo(x - halfW, layerBottom);
+        for (let i = teeth - 1; i >= 1; i--) {
+          const frac = i / teeth;
+          const bx = x - halfW * frac;
+          const by = layerTop + (layerBottom - layerTop) * frac;
+          ctx.lineTo(bx, by);
+        }
+        ctx.closePath();
+        ctx.fill();
+
+        // Subtle snow frosting on bough edges
+        ctx.strokeStyle = "rgba(235, 248, 255, 0.34)";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(x, layerTop + 2);
+        ctx.lineTo(x + halfW * 0.85, layerBottom - 4);
+        ctx.stroke();
+      }
+
+      // Ornaments
+      for (const orn of treeOrnaments) {
+        const layerTop = baseY - treeHeight * (0.9 - (orn.layer / 5) * 0.62);
+        const halfW = treeW * (0.18 + (orn.layer / 5) * 0.42);
+        const ox = x + orn.spread * halfW * 0.68;
+        const oy = layerTop + treeHeight * (0.06 + orn.yFrac * 0.14);
+
+        ctx.fillStyle = orn.color;
+        ctx.beginPath();
+        ctx.arc(ox, oy, orn.radius, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "rgba(255,255,255,0.45)";
+        ctx.beginPath();
+        ctx.arc(ox - orn.radius * 0.3, oy - orn.radius * 0.3, orn.radius * 0.25, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Twinkling multi-color & warm-gold fairy lights
+      for (const light of treeLights) {
+        const layerTop = baseY - treeHeight * (0.9 - (light.layer / 5) * 0.62);
+        const halfW = treeW * (0.18 + (light.layer / 5) * 0.42);
+        const lx = x + light.spread * halfW * 0.78;
+        const ly = layerTop + treeHeight * (0.05 + light.yFrac * 0.16);
+        const pulse = 0.4 + 0.6 * (0.5 + 0.5 * Math.sin(time * light.speed + light.phase));
+
+        const lg = ctx.createRadialGradient(lx, ly, 0.5, lx, ly, 11 * pulse + 3);
+        lg.addColorStop(0, "#ffffff");
+        lg.addColorStop(0.35, light.color);
+        lg.addColorStop(1, "rgba(255,255,255,0)");
+        ctx.fillStyle = lg;
+        ctx.beginPath();
+        ctx.arc(lx, ly, 11 * pulse + 3, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Glowing Star Topper
+      const starY = baseY - treeHeight * 0.93;
+      const starPulse = 1 + 0.12 * Math.sin(time * 0.05);
+      const starGlow = ctx.createRadialGradient(x, starY, 2, x, starY, 44 * starPulse);
+      starGlow.addColorStop(0, "rgba(255, 248, 190, 0.9)");
+      starGlow.addColorStop(0.45, "rgba(255, 209, 102, 0.35)");
+      starGlow.addColorStop(1, "rgba(255, 209, 102, 0)");
+      ctx.fillStyle = starGlow;
+      ctx.beginPath();
+      ctx.arc(x, starY, 44 * starPulse, 0, Math.PI * 2);
+      ctx.fill();
+
+      drawStar(x, starY, 5, 16 * starPulse, 7.5 * starPulse, "#fff3b0");
+
+      // Subtle gift boxes beneath the tree
+      const boxes = [
+        { dx: -0.34, w: 28, h: 22, c: "#c1121f", r: "#ffd166" },
+        { dx: -0.04, w: 34, h: 26, c: "#2a9d8f", r: "#fff3b0" },
+        { dx: 0.28, w: 25, h: 20, c: "#e9c46a", r: "#b5179e" }
+      ];
+      for (const b of boxes) {
+        const bx = x + b.dx * treeW;
+        const by = baseY - b.h + 4;
+        ctx.fillStyle = b.c;
+        ctx.fillRect(bx - b.w / 2, by, b.w, b.h);
+        ctx.fillStyle = b.r;
+        ctx.fillRect(bx - 3, by, 6, b.h);
+        ctx.fillRect(bx - b.w / 2, by + b.h / 2 - 2.5, b.w, 5);
+      }
+    }
+
+    function drawStar(cx, cy, spikes, outerR, innerR, color) {
+      let rot = (Math.PI / 2) * 3;
+      const step = Math.PI / spikes;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - outerR);
+      for (let i = 0; i < spikes; i++) {
+        ctx.lineTo(cx + Math.cos(rot) * outerR, cy + Math.sin(rot) * outerR);
+        rot += step;
+        ctx.lineTo(cx + Math.cos(rot) * innerR, cy + Math.sin(rot) * innerR);
+        rot += step;
+      }
+      ctx.closePath();
+      ctx.fillStyle = color;
+      ctx.fill();
+    }
+
+    function drawFireplace(time, px, py) {
+      const { hearthX, hearthW, hearthH, floorY } = getLayoutAnchors();
+      const x = hearthX + px * 18;
+      const baseY = floorY + 8;
+      const topY = baseY - hearthH;
+
+      // Soft warm light cast across the floor
+      const floorLight = ctx.createRadialGradient(x, baseY, 15, x - hearthW * 0.4, baseY + 18, hearthW * 1.9);
+      floorLight.addColorStop(0, "rgba(255, 145, 66, 0.34)");
+      floorLight.addColorStop(0.55, "rgba(255, 110, 40, 0.12)");
+      floorLight.addColorStop(1, "rgba(255, 110, 40, 0)");
+      ctx.fillStyle = floorLight;
+      ctx.beginPath();
+      ctx.ellipse(x - hearthW * 0.35, baseY + 14, hearthW * 1.85, 58, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Stone/brick chimney body
+      const bodyGrad = ctx.createLinearGradient(x - hearthW / 2, topY, x + hearthW / 2, baseY);
+      bodyGrad.addColorStop(0, "#4a3b38");
+      bodyGrad.addColorStop(1, "#2a201f");
+      ctx.fillStyle = bodyGrad;
+      ctx.beginPath();
+      ctx.roundRect(x - hearthW * 0.5, topY + 18, hearthW, hearthH - 18, 12);
+      ctx.fill();
+
+      // Subtle brick pattern
+      ctx.strokeStyle = "rgba(255, 210, 180, 0.08)";
+      ctx.lineWidth = 1;
+      const rows = 6;
+      for (let r = 1; r < rows; r++) {
+        const ry = topY + 24 + r * ((hearthH - 36) / rows);
+        ctx.beginPath();
+        ctx.moveTo(x - hearthW * 0.46, ry);
+        ctx.lineTo(x + hearthW * 0.46, ry);
+        ctx.stroke();
+      }
+
+      // Mantelpiece ledge
+      ctx.fillStyle = "#5c3a28";
+      ctx.beginPath();
+      ctx.roundRect(x - hearthW * 0.58, topY, hearthW * 1.16, 22, 7);
+      ctx.fill();
+
+      // Hanging stockings on mantel
+      const stockingColors = ["#d62828", "#2a9d8f", "#f77f00"];
+      for (let i = 0; i < 3; i++) {
+        const sx = x - hearthW * 0.3 + i * (hearthW * 0.3);
+        const sy = topY + 22;
+        const sway = Math.sin(time * 0.03 + i) * 2.5;
+        ctx.save();
+        ctx.translate(sx, sy);
+        ctx.rotate(sway * 0.02);
+        ctx.fillStyle = stockingColors[i];
+        ctx.beginPath();
+        ctx.roundRect(-7, 0, 14, 24, 4);
+        ctx.roundRect(-7, 16, 22, 12, 6);
+        ctx.fill();
+        ctx.fillStyle = "#fff8eb";
+        ctx.beginPath();
+        ctx.roundRect(-9, -2, 18, 8, 4);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Firebox opening
+      const boxW = hearthW * 0.62;
+      const boxH = hearthH * 0.56;
+      const boxX = x - boxW / 2;
+      const boxY = baseY - boxH;
+      ctx.fillStyle = "#120908";
+      ctx.beginPath();
+      ctx.roundRect(boxX, boxY, boxW, boxH, [24, 24, 4, 4]);
+      ctx.fill();
+
+      // Flickering flames
+      const flameCount = 5;
+      for (let i = 0; i < flameCount; i++) {
+        const frac = (i + 0.5) / flameCount;
+        const fx = boxX + frac * boxW;
+        const flicker = 0.78 + 0.32 * Math.sin(time * 0.14 + i * 1.7);
+        const fh = boxH * 0.72 * flicker;
+        const fw = (boxW / flameCount) * 0.75;
+
+        const fg = ctx.createRadialGradient(fx, baseY - 6, 2, fx, baseY - fh * 0.55, fh);
+        fg.addColorStop(0, "#fff8d6");
+        fg.addColorStop(0.45, "#ff9f1c");
+        fg.addColorStop(0.85, "#e63946");
+        fg.addColorStop(1, "rgba(230, 57, 70, 0)");
+
+        ctx.fillStyle = fg;
+        ctx.beginPath();
+        ctx.moveTo(fx - fw / 2, baseY - 2);
+        ctx.quadraticCurveTo(fx - fw * 0.6, baseY - fh * 0.65, fx, baseY - fh);
+        ctx.quadraticCurveTo(fx + fw * 0.6, baseY - fh * 0.65, fx + fw / 2, baseY - 2);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      // Glowing embers rising
+      for (const em of embers) {
+        em.t += em.speed;
+        if (em.t > 1) {
+          em.t = 0;
+          em.offsetX = (Math.random() - 0.5) * 0.65;
+        }
+        const ex = x + em.offsetX * boxW + Math.sin(time * 0.08 + em.t * 10) * 6;
+        const ey = baseY - 8 - em.t * (boxH + 34);
+        const alpha = (1 - em.t) * 0.85;
+        ctx.fillStyle = `rgba(255, 175, 75, ${alpha.toFixed(2)})`;
+        ctx.beginPath();
+        ctx.arc(ex, ey, em.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    /**
+     * Graceful female character representing Bích Nhi:
+     * tall, slender, gentle posture, long flowing hair, cozy winter knit outfit & scarf.
+     */
+    function drawBichNhi(time, px, py) {
+      const { charX, charScale, floorY } = getLayoutAnchors();
+      const x = charX + px * 20;
+      const y = floorY + 4;
+      const breathe = Math.sin(time * 0.035) * 2.2;
+
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(charScale, charScale);
+
+      // Soft aura when receiving a gift
+      if (bichNhiGlow > 0.01) {
+        const aura = ctx.createRadialGradient(0, -110, 10, 0, -110, 130);
+        aura.addColorStop(0, `rgba(255, 224, 130, ${(bichNhiGlow * 0.42).toFixed(3)})`);
+        aura.addColorStop(1, "rgba(255, 224, 130, 0)");
+        ctx.fillStyle = aura;
+        ctx.beginPath();
+        ctx.arc(0, -110, 130, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Ground shadow
+      ctx.fillStyle = "rgba(0, 0, 0, 0.36)";
+      ctx.beginPath();
+      ctx.ellipse(0, 2, 34, 8, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Long flowing dark hair (back layer)
+      const hairWave = Math.sin(time * 0.04) * 5;
+      const hairGrad = ctx.createLinearGradient(0, -218, 0, -78);
+      hairGrad.addColorStop(0, "#23192d");
+      hairGrad.addColorStop(1, "#120c18");
+      ctx.fillStyle = hairGrad;
+      ctx.beginPath();
+      ctx.moveTo(-21, -198);
+      ctx.quadraticCurveTo(-36, -145, -26 + hairWave, -86);
+      ctx.quadraticCurveTo(0, -74, 28 + hairWave * 0.7, -92);
+      ctx.quadraticCurveTo(32, -150, 21, -198);
+      ctx.closePath();
+      ctx.fill();
+
+      // Slender legs + winter boots
+      ctx.strokeStyle = "#2b2438";
+      ctx.lineWidth = 10;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(-8, -86);
+      ctx.lineTo(-10, -14);
+      ctx.moveTo(9, -86);
+      ctx.lineTo(11, -14);
+      ctx.stroke();
+
+      // Cozy ankle boots
+      ctx.fillStyle = "#6b3e2e";
+      ctx.beginPath();
+      ctx.roundRect(-18, -18, 16, 18, 6);
+      ctx.roundRect(4, -18, 16, 18, 6);
+      ctx.fill();
+
+      // Cozy winter knit dress / skirt (subtle festive cream & rose trim)
+      const dressGrad = ctx.createLinearGradient(0, -156, 0, -74);
+      dressGrad.addColorStop(0, "#fff2e2");
+      dressGrad.addColorStop(0.65, "#f3d5c5");
+      dressGrad.addColorStop(1, "#d9828b");
+      ctx.fillStyle = dressGrad;
+      ctx.beginPath();
+      ctx.moveTo(-16, -154 + breathe * 0.4);
+      ctx.lineTo(16, -154 + breathe * 0.4);
+      ctx.lineTo(31, -76);
+      ctx.quadraticCurveTo(0, -68, -31, -76);
+      ctx.closePath();
+      ctx.fill();
+
+      // Gentle knit sweater torso
+      ctx.fillStyle = "#fff5e8";
+      ctx.beginPath();
+      ctx.roundRect(-17, -162 + breathe * 0.4, 34, 46, 13);
+      ctx.fill();
+
+      // Festive red & gold scarf
+      ctx.fillStyle = "#c92a2a";
+      ctx.beginPath();
+      ctx.roundRect(-19, -166 + breathe * 0.4, 38, 14, 7);
+      ctx.fill();
+      // Scarf tail flowing gently
+      ctx.beginPath();
+      ctx.moveTo(8, -154 + breathe * 0.4);
+      ctx.quadraticCurveTo(18 + hairWave * 0.4, -134, 14 + hairWave * 0.5, -116);
+      ctx.lineTo(22 + hairWave * 0.5, -118);
+      ctx.quadraticCurveTo(25 + hairWave * 0.4, -138, 17, -154 + breathe * 0.4);
+      ctx.closePath();
+      ctx.fill();
+      // Gold scarf stripe
+      ctx.fillStyle = "#ffd166";
+      ctx.fillRect(14 + hairWave * 0.45, -124, 8, 3);
+
+      // Arms gently raised in welcome for Santa's gift
+      ctx.strokeStyle = "#fff5e8";
+      ctx.lineWidth = 9.5;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(-15, -152 + breathe * 0.4);
+      ctx.quadraticCurveTo(-30, -132, -22, -114 + breathe * 0.7);
+      ctx.moveTo(15, -152 + breathe * 0.4);
+      ctx.quadraticCurveTo(31, -136, 23, -118 + breathe * 0.7);
+      ctx.stroke();
+
+      // Hands
+      ctx.fillStyle = "#fce2d2";
+      ctx.beginPath();
+      ctx.arc(-22, -113 + breathe * 0.7, 5, 0, Math.PI * 2);
+      ctx.arc(23, -117 + breathe * 0.7, 5, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Head (graceful oval, soft expression)
+      const headY = -194 + breathe * 0.5;
+      ctx.fillStyle = "#fce2d2";
+      ctx.beginPath();
+      ctx.ellipse(0, headY, 17.5, 21, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Soft rosy cheeks
+      ctx.fillStyle = "rgba(244, 114, 140, 0.35)";
+      ctx.beginPath();
+      ctx.ellipse(-9, headY + 4, 4.2, 2.4, 0, 0, Math.PI * 2);
+      ctx.ellipse(9, headY + 4, 4.2, 2.4, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Gentle eyes & smile
+      ctx.strokeStyle = "#2b1d2e";
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.arc(-6.5, headY - 1, 2.6, 0.15 * Math.PI, 0.85 * Math.PI);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(6.5, headY - 1, 2.6, 0.15 * Math.PI, 0.85 * Math.PI);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(0, headY + 6, 4, 0.15 * Math.PI, 0.85 * Math.PI);
+      ctx.stroke();
+
+      // Bangs framing face
+      ctx.fillStyle = "#1c1324";
+      ctx.beginPath();
+      ctx.moveTo(-18, headY - 4);
+      ctx.quadraticCurveTo(-8, headY - 24, 18, headY - 6);
+      ctx.quadraticCurveTo(8, headY - 13, -18, headY - 4);
+      ctx.fill();
+
+      // Subtle festive hair clip / tiny star
+      drawStar(13, headY - 15, 4, 5.5, 2.2, "#ffd166");
+
+      ctx.restore();
+    }
+
+    /**
+     * Santa Claus on a sleigh pulled by a reindeer flying across the upper sky
+     */
+    function drawSantaAndReindeer(time, px, py) {
+      const skyTop = height * 0.11 + py * 6;
+      santa.x += santa.speed;
+      santa.y = skyTop + Math.sin(time * 0.025) * 14;
+
+      if (santa.x > width + 240) {
+        santa.x = -230;
+      }
+
+      santa.dropCooldown--;
+      if (santa.forceNextDrop || santa.dropCooldown <= 0) {
+        santa.forceNextDrop = false;
+        santa.dropCooldown = 260 + Math.floor(Math.random() * 190);
+        spawnGiftParcel(true, santa.x - 8, santa.y + 18);
+      }
+
+      const x = santa.x + px * 5;
+      const y = santa.y;
+
+      ctx.save();
+      ctx.translate(x, y);
+
+      // Golden trail
+      const trail = ctx.createLinearGradient(-150, 0, 20, 0);
+      trail.addColorStop(0, "rgba(255, 224, 130, 0)");
+      trail.addColorStop(1, "rgba(255, 224, 130, 0.35)");
+      ctx.strokeStyle = trail;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(-140, 12);
+      ctx.lineTo(15, 6);
+      ctx.stroke();
+
+      // Reindeer (leading right)
+      const legSwing = Math.sin(time * 0.16) * 5;
+      ctx.save();
+      ctx.translate(78, -2);
+      ctx.fillStyle = "#6d4c3d";
+      ctx.beginPath();
+      ctx.ellipse(0, 4, 18, 9, -0.05, 0, Math.PI * 2);
+      ctx.fill();
+      // Neck & head
+      ctx.beginPath();
+      ctx.roundRect(10, -14, 10, 18, 5);
+      ctx.ellipse(22, -13, 9, 6, 0.15, 0, Math.PI * 2);
+      ctx.fill();
+      // Glowing red Rudolph nose
+      ctx.fillStyle = "#ff3b30";
+      ctx.beginPath();
+      ctx.arc(31, -13, 3.2, 0, Math.PI * 2);
+      ctx.fill();
+      // Antlers
+      ctx.strokeStyle = "#e6ccb2";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(19, -18);
+      ctx.lineTo(16, -28);
+      ctx.moveTo(22, -19);
+      ctx.lineTo(26, -28);
+      ctx.stroke();
+      // Legs
+      ctx.strokeStyle = "#5a3d31";
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.moveTo(-10, 10);
+      ctx.lineTo(-14 - legSwing, 22);
+      ctx.moveTo(10, 10);
+      ctx.lineTo(14 + legSwing, 22);
+      ctx.stroke();
+      ctx.restore();
+
+      // Rein line
+      ctx.strokeStyle = "rgba(255, 224, 130, 0.65)";
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(24, 4);
+      ctx.lineTo(66, -2);
+      ctx.stroke();
+
+      // Sleigh
+      ctx.strokeStyle = "#ffd166";
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.moveTo(-36, 22);
+      ctx.lineTo(28, 22);
+      ctx.quadraticCurveTo(38, 22, 40, 12);
+      ctx.stroke();
+
+      ctx.fillStyle = "#c1121f";
+      ctx.beginPath();
+      ctx.moveTo(-30, 6);
+      ctx.lineTo(26, 6);
+      ctx.quadraticCurveTo(22, 20, -24, 20);
+      ctx.closePath();
+      ctx.fill();
+
+      // Santa silhouette + red coat accent
+      ctx.fillStyle = "#d62828";
+      ctx.beginPath();
+      ctx.arc(-4, -2, 12, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#fff8eb";
+      ctx.beginPath();
+      ctx.arc(3, -3, 5, 0, Math.PI * 2);
+      ctx.fill();
+      // Santa hat
+      ctx.fillStyle = "#e63946";
+      ctx.beginPath();
+      ctx.moveTo(-13, -10);
+      ctx.lineTo(4, -24);
+      ctx.lineTo(9, -10);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    function updateAndDrawGifts() {
+      const target = getCharacterAnchor();
+      const targetX = target.x + 8;
+      const targetY = target.y - 118;
+
+      for (let i = floatingGifts.length - 1; i >= 0; i--) {
+        const g = floatingGifts[i];
+        g.age++;
+
+        if (g.fromSanta) {
+          // Gently steer toward Bích Nhi after initial drop
+          const dx = targetX - g.x;
+          const dy = targetY - g.y;
+          const dist = Math.hypot(dx, dy);
+          if (g.age > 35 && dist > 18) {
+            g.vx += (dx / dist) * 0.08;
+            g.vy += (dy / dist) * 0.06;
+            g.vx *= 0.96;
+            g.vy *= 0.96;
+          }
+          g.x += g.vx;
+          g.y += g.vy;
+          g.rotation += g.vRot;
+
+          if (dist < 38 || g.y > target.y + 10) {
+            spawnSparkleBurst(g.x, g.y, 18);
+            bichNhiGlow = 1;
+            floatingGifts.splice(i, 1);
+            continue;
+          }
+        } else {
+          g.x += g.vx;
+          g.y += g.vy;
+          g.vy += 0.055;
+          g.rotation += g.vRot;
+          if (g.age > 110 || g.y > height + 40) {
+            spawnSparkleBurst(g.x, g.y, 10);
+            floatingGifts.splice(i, 1);
+            continue;
+          }
+        }
+
+        // Draw gift parcel
+        ctx.save();
+        ctx.translate(g.x, g.y);
+        ctx.rotate(g.rotation);
+        ctx.fillStyle = g.color;
+        ctx.fillRect(-g.size / 2, -g.size / 2, g.size, g.size);
+        ctx.fillStyle = g.ribbon;
+        ctx.fillRect(-3, -g.size / 2, 6, g.size);
+        ctx.fillRect(-g.size / 2, -3, g.size, 6);
+        ctx.restore();
+      }
+
+      bichNhiGlow *= 0.965;
+    }
+
+    function updateAndDrawSnow() {
+      for (const s of snowParticles) {
+        s.swayPhase += s.swaySpeed;
+        s.x += s.vx + Math.sin(s.swayPhase) * 0.55;
+        s.y += s.vy;
+
+        if (s.y > height + 12) {
+          s.y = -12;
+          s.x = Math.random() * width;
+        }
+        if (s.x < -15) s.x = width + 15;
+        if (s.x > width + 15) s.x = -15;
+
+        ctx.fillStyle = `rgba(248, 252, 255, ${s.opacity.toFixed(2)})`;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    function updateAndDrawSparkles() {
+      for (let i = sparkles.length - 1; i >= 0; i--) {
+        const sp = sparkles[i];
+        sp.x += sp.vx;
+        sp.y += sp.vy;
+        sp.vy += 0.04;
+        sp.life -= sp.decay;
+
+        if (sp.life <= 0) {
+          sparkles.splice(i, 1);
+          continue;
+        }
+
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, sp.life);
+        drawStar(sp.x, sp.y, 4, sp.size * 1.4, sp.size * 0.45, sp.color);
+        ctx.restore();
+      }
+    }
+
+    let frameTime = 0;
+    function animate() {
+      frameTime++;
+      pointer.x += (pointer.targetX - pointer.x) * 0.06;
+      pointer.y += (pointer.targetY - pointer.y) * 0.06;
+
+      drawRoomAndSky(frameTime, pointer.x, pointer.y);
+      drawSantaAndReindeer(frameTime, pointer.x, pointer.y);
+      drawChristmasTree(frameTime, pointer.x, pointer.y);
+      drawFireplace(frameTime, pointer.x, pointer.y);
+      drawBichNhi(frameTime, pointer.x, pointer.y);
+      updateAndDrawGifts();
+      updateAndDrawSnow();
+      updateAndDrawSparkles();
+
+      requestAnimationFrame(animate);
+    }
+
+    // Initialize
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+    initParticles();
+    renderWish(0);
+    // Start with one gift parcel on its way toward Bích Nhi
+    setTimeout(() => {
+      const a = getCharacterAnchor();
+      spawnGiftParcel(true, a.x - 160, height * 0.16);
+    }, 600);
+    animate();
+  </script>
+</body>
+</html>
